@@ -1,62 +1,104 @@
-# Trabajo Práctico: CLI de Gestión de Usuarios
+# Servidor Express + MongoDB Atlas (Arquitectura MVC con Autenticación JWT)
 
-Aplicación de línea de comandos (CLI) desarrollada en Node.js puro (sin frameworks adicionales) para administrar usuarios en una base de datos relacional MySQL.
+Este proyecto es un servidor backend modular desarrollado con **Node.js** y **Express**, conectado a una base de datos **MongoDB Atlas** a través de **Mongoose**. Implementa seguridad mediante encriptación de contraseñas con **Bcrypt** y protección de rutas privadas utilizando **JSON Web Tokens (JWT)**, garantizando que cada usuario gestione únicamente sus propios datos.
 
-## 🛠️ Requisitos Previos
-* Node.js instalado en el sistema.
-* Servidor MySQL local activo (ej. XAMPP, DBeaver, MySQL Workbench).
+---
 
-## 🗄️ Configuración de la Base de Datos
-Para inicializar el proyecto, es necesario crear la base de datos y la tabla correspondiente ejecutando el siguiente script SQL:
+## 🛠️ Tecnologías Utilizadas
+- **Node.js** & **Express** (Servidor HTTP base)
+- **Mongoose** & **MongoDB Atlas** (Base de datos NoSQL en la nube)
+- **jsonwebtoken (JWT)** (Generación y validación de tokens de sesión)
+- **bcryptjs** (Hasheo seguro de contraseñas)
+- **express-rate-limit** (Middleware contra ataques de fuerza bruta)
+- **cors** & **dotenv**
 
-```sql
-CREATE DATABASE trabajo_backend_cli_solange_nieto;
-USE trabajo_backend_cli_solange_nieto;
+---
 
-CREATE TABLE users (
-    id VARCHAR(255) PRIMARY KEY,
-    username VARCHAR(255),
-    email VARCHAR(255),
-    password VARCHAR(255)
-);
+## 📂 Estructura del Proyecto (MVC)
+```text
+src/
+├── config/
+│   └── mongoDbConnection.js   # Conexión limpia a la BD en la nube
+├── controllers/
+│   ├── authControllers.js     # Lógica de Registro y Login
+│   └── productControllers.js  # CRUD de la entidad protegida
+├── middlewares/
+│   ├── authMiddleware.js      # Validación del Token JWT (Candado)
+│   └── limiterMiddleware.js   # Control de flujo e intentos de peticiones
+├── models/
+│   ├── UserModel.js           # Esquema Mongoose de Usuarios
+│   └── ProductModel.js        # Esquema Mongoose de Productos
+├── routes/
+│   ├── authRouter.js          # Enrutador para autenticación
+│   └── productRouter.js       # Enrutador protegido para Productos
+└── app.js                     # Inicialización del servidor Express
+🚀 Instalación y Ejecución
+Clonar o descargar la carpeta del proyecto en tu computadora.
 
-(Nota: La clave primaria id se genera de forma única y dinámica en el controlador al crear el usuario).
-
-🚀 Instalación y Configuración
-Descargar o clonar el repositorio con el código completo.
-
-Abrir la terminal en la carpeta del proyecto e instalar las dependencias:
+Abrir la terminal en la raíz del proyecto e instalar las dependencias con:
 
 Bash
 npm install
-Verificar que las credenciales locales en el archivo config.js coincidan con tu servidor MySQL.
+Crear un archivo llamado .env en la raíz (basándote en el archivo de plantilla .env.example) y configurar tus credenciales reales:
 
-💻 Guía de Uso (Comandos)
-La interacción con la aplicación se realiza enviando argumentos directamente por consola mediante process.argv. Todas las operaciones son asíncronas.
-
-Listar todos los usuarios:
-
-Bash
-node index.js get
-Crear un nuevo usuario:
+Fragmento de código
+PORT=3000
+JWT_SECRET=tu_clave_secreta_utn_2026
+URI_DB=tu_enlace_real_de_mongodb_atlas
+Levantar el servidor en modo desarrollo utilizando el script con soporte --watch:
 
 Bash
-node index.js add <username> <email> <password>
-⚠️ Validaciones: Todos los campos son obligatorios. El correo electrónico debe tener formato válido y terminar en @gmail.com.
+npm run dev
+🌐 Documentación de Endpoints (Ejemplos de Requests)
+🔑 1. Autenticación (Públicos)
+POST http://localhost:3000/auth/register
 
-Actualizar un usuario existente:
+Body (JSON):
 
-Bash
-node index.js update <username> <email> <password> <id>
-Eliminar un usuario:
+JSON
+{
+  "username": "solange_nieto",
+  "email": "solange@example.com",
+  "password": "Password123!"
+}
+POST http://localhost:3000/auth/login
 
-Bash
-node index.js delete <id>
-🏗️ Estructura del Proyecto
-El código se encuentra modularizado para separar las responsabilidades:
+Body (JSON):
 
-index.js: Punto de entrada de la aplicación y manejo de los argumentos de la terminal.
+JSON
+{
+  "email": "solange@example.com",
+  "password": "Password123!"
+}
+Respuesta: Devuelve un token en formato String que debés guardar para las rutas privadas.
 
-controllers.js: Contiene toda la lógica de negocio y las funciones del CRUD con manejo de errores.
+🔒 2. Entidad Protegida: Productos (Privados)
+⚠️ Nota Importante: Para consumir estos endpoints se debe incluir en los Headers de la petición el token obtenido en el login:
 
-config.js: Parámetros de conexión a la base de datos.
+Authorization: Bearer <TU_TOKEN_JWT>
+
+GET http://localhost:3000/products
+
+Lista únicamente los productos asociados al ID del usuario autenticado.
+
+POST http://localhost:3000/products
+
+Body (JSON):
+
+JSON
+{
+  "name": "Teclado Mecánico RGB",
+  "price": 45000,
+  "category": "Periféricos",
+  "stock": 12
+}
+PUT http://localhost:3000/products/:id
+
+Modifica el producto enviado por parámetro si corresponde al usuario logueado.
+
+DELETE http://localhost:3000/products/:id
+
+Elimina el producto de la base de datos si su userId coincide con el del token.
+
+🧪 Pruebas de la API
+Se incluye la configuración de rutas lista para ser importada y testeada en herramientas cliente como Postman o Thunder Client, simulando el flujo completo de registro, login, inyección automática de cabeceras de autorización y manipulación del CRUD de la base de datos.
