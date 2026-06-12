@@ -101,4 +101,4 @@ DELETE http://localhost:3000/products/:id
 Elimina el producto de la base de datos si su userId coincide con el del token.
 
 🧪 Pruebas de la API
-Se incluye la configuración de rutas lista para ser importada y testeada en herramientas cliente como Postman o Thunder Client, simulando el flujo completo de registro, login, inyección automática de cabeceras de autorización y manipulación del CRUD de la base de datos.
+Se incluye la configuración de rutas lista para ser importada y testeada en herramientas cliente como Postman o Thunder Client, simulando el flujo completo de registro, login, inyección automática de cabeceras de autorización y manipulación del CRUD de la base de datos.# trabajo_backend_servidor_solange_nieto_999200924
